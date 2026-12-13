@@ -1,0 +1,254 @@
+{
+  "accuracy": 0.9005908932916232,
+  "train_images": 11507,
+  "test_images": 2877,
+  "classes": [
+    "Pepper__bell___healthy",
+    "Potato___Early_blight",
+    "Potato___Late_blight",
+    "Potato___healthy",
+    "Tomato_Bacterial_spot",
+    "Tomato_Early_blight",
+    "Tomato_Late_blight",
+    "Tomato_Leaf_Mold",
+    "Tomato_Septoria_leaf_spot",
+    "Tomato__Target_Spot",
+    "Tomato_healthy"
+  ],
+  "classification_report": {
+    "Pepper__bell___healthy": {
+      "precision": 0.9899328859060402,
+      "recall": 0.9966216216216216,
+      "f1-score": 0.9932659932659933,
+      "support": 296.0
+    },
+    "Potato___Early_blight": {
+      "precision": 0.943127962085308,
+      "recall": 0.995,
+      "f1-score": 0.9683698296836983,
+      "support": 200.0
+    },
+    "Potato___Late_blight": {
+      "precision": 0.945273631840796,
+      "recall": 0.95,
+      "f1-score": 0.9476309226932669,
+      "support": 200.0
+    },
+    "Potato___healthy": {
+      "precision": 1.0,
+      "recall": 0.8666666666666667,
+      "f1-score": 0.9285714285714286,
+      "support": 30.0
+    },
+    "Tomato_Bacterial_spot": {
+      "precision": 0.8589211618257261,
+      "recall": 0.971830985915493,
+      "f1-score": 0.9118942731277533,
+      "support": 426.0
+    },
+    "Tomato_Early_blight": {
+      "precision": 0.9690721649484536,
+      "recall": 0.47,
+      "f1-score": 0.632996632996633,
+      "support": 200.0
+    },
+    "Tomato_Late_blight": {
+      "precision": 0.850356294536817,
+      "recall": 0.93717277486911,
+      "f1-score": 0.8916562889165629,
+      "support": 382.0
+    },
+    "Tomato_Leaf_Mold": {
+      "precision": 0.9,
+      "recall": 0.8526315789473684,
+      "f1-score": 0.8756756756756757,
+      "support": 190.0
+    },
+    "Tomato_Septoria_leaf_spot": {
+      "precision": 0.8746355685131195,
+      "recall": 0.847457627118644,
+      "f1-score": 0.860832137733142,
+      "support": 354.0
+    },
+    "Tomato__Target_Spot": {
+      "precision": 0.8361774744027304,
+      "recall": 0.8718861209964412,
+      "f1-score": 0.8536585365853658,
+      "support": 281.0
+    },
+    "Tomato_healthy": {
+      "precision": 0.9476923076923077,
+      "recall": 0.9685534591194969,
+      "f1-score": 0.9580093312597201,
+      "support": 318.0
+    },
+    "accuracy": 0.9005908932916232,
+    "macro avg": {
+      "precision": 0.9195626774319361,
+      "recall": 0.884347348659531,
+      "f1-score": 0.8929600955008401,
+      "support": 2877.0
+    },
+    "weighted avg": {
+      "precision": 0.9044853739523421,
+      "recall": 0.9005908932916232,
+      "f1-score": 0.8955095543670962,
+      "support": 2877.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      295,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      199,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      190,
+      0,
+      1,
+      0,
+      6,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      3,
+      26,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      414,
+      0,
+      5,
+      0,
+      2,
+      4,
+      0
+    ],
+    [
+      0,
+      6,
+      1,
+      0,
+      32,
+      94,
+      39,
+      5,
+      10,
+      11,
+      2
+    ],
+    [
+      0,
+      0,
+      5,
+      0,
+      2,
+      1,
+      358,
+      3,
+      6,
+      7,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      3,
+      162,
+      11,
+      9,
+      0
+    ],
+    [
+      0,
+      4,
+      0,
+      0,
+      21,
+      2,
+      6,
+      9,
+      300,
+      9,
+      3
+    ],
+    [
+      2,
+      0,
+      1,
+      0,
+      7,
+      0,
+      2,
+      1,
+      11,
+      245,
+      12
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      8,
+      308
+    ]
+  ],
+  "split": {
+    "method": "stratified random image-level split",
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "limitations": [
+    "EfficientNetV2-B1 uses frozen ImageNet weights.",
+    "The backbone has not been fine-tuned on plant diseases.",
+    "Image-level splitting may overestimate performance if duplicate or related images cross split boundaries."
+  ]
+}

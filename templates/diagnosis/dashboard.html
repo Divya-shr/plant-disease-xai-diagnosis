@@ -1,0 +1,35 @@
+{% extends "diagnosis/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}OVERVIEW{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow"><span class="eyebrow-line"></span> SYSTEM OVERVIEW</div><h1>Plant intelligence <span class="green">at a glance.</span></h1><p class="muted">A transparent workspace for image-based plant disease analysis.</p></div>
+  <a class="button button-primary" href="{% url 'detect' %}"><span>＋</span> New analysis</a>
+</div>
+{% if not model_status.ready %}
+<div class="notice notice-warning"><span class="notice-icon">!</span><div><strong>Model bundle not configured</strong><p>The interface is ready, but predictions are disabled until the trained EfficientNetV2-B1 backbone, Random Forest classifier, and labels file are added under <code>models/</code>.</p></div><span class="notice-tag">SETUP REQUIRED</span></div>
+{% else %}
+<div class="notice notice-success"><span class="notice-icon">✓</span><div><strong>Model artifacts detected</strong><p>Confirm that artifacts were trained with the documented preprocessing and feature dimensions before using results.</p></div><span class="notice-tag">ARTIFACTS FOUND</span></div>
+{% endif %}
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-top"><span class="stat-label">TOTAL ANALYSES</span><span class="stat-icon">↗</span></div><div class="stat-number">{{ total_analyses }}</div><div class="stat-caption">Images submitted in this workspace</div></div>
+  <div class="stat-card"><div class="stat-top"><span class="stat-label">SUCCESSFUL PREDICTIONS</span><span class="stat-icon">⌁</span></div><div class="stat-number">{{ successful_analyses }}</div><div class="stat-caption">Completed with configured model artifacts</div></div>
+  <div class="stat-card"><div class="stat-top"><span class="stat-label">MODEL PIPELINE</span><span class="stat-icon">◈</span></div><div class="stat-number stat-word">{% if model_status.ready %}Detected{% else %}Pending{% endif %}</div><div class="stat-caption">EfficientNetV2-B1 → Random Forest</div></div>
+</div>
+<div class="section-heading"><div><h2>Recent analyses</h2><p class="muted">Your latest image submissions and their current status.</p></div><a class="text-link" href="{% url 'detect' %}">Start analysis <span>→</span></a></div>
+<div class="table-card">
+  {% if recent_records %}
+  <div class="table-wrap"><table><thead><tr><th>IMAGE</th><th>DIAGNOSIS</th><th>STATUS</th><th>DATE</th><th></th></tr></thead><tbody>
+  {% for item in recent_records %}
+  <tr><td><div class="image-cell">{% if item.image %}<img src="{{ item.image.url }}" alt="Uploaded leaf">{% else %}<span class="image-placeholder">✳</span>{% endif %}<span>Sample #{{ item.id }}</span></div></td><td>{% if item.predicted_class %}<strong>{{ item.predicted_class }}</strong>{% else %}<span class="muted">Awaiting model setup</span>{% endif %}</td><td><span class="pill {% if item.model_status == 'success' %}pill-success{% else %}pill-pending{% endif %}"><i></i>{{ item.model_status|title }}</span></td><td>{{ item.created_at|date:"d M Y, H:i" }}</td><td><a class="row-link" href="{% url 'results' item.pk %}">View →</a></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}
+  <div class="empty-state"><div class="empty-icon">⌁</div><h3>Your workspace is ready</h3><p>No images have been analyzed yet. Upload a leaf image to begin your first session.</p><a class="button button-primary" href="{% url 'detect' %}">Analyze a leaf <span>→</span></a></div>
+  {% endif %}
+</div>
+<div class="bottom-grid">
+  <div class="mini-panel"><div class="mini-icon green-icon">◉</div><div><h3>Explainable AI</h3><p>Designed to show image regions that contribute to a model prediction when a compatible explanation is available.</p></div></div>
+  <div class="mini-panel"><div class="mini-icon amber-icon">✳</div><div><h3>Decision support</h3><p>Advisory content is general guidance and should be verified with local agricultural experts.</p></div></div>
+</div>
+{% endblock %}

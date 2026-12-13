@@ -1,0 +1,740 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07140d">
+    <title>{{ detail.title }} | Plant Disease Advisor</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #07140d;
+            --surface: #10251a;
+            --surface-2: #163324;
+            --border: #2b5239;
+            --green: #8ef0a4;
+            --green-strong: #45d477;
+            --text: #f0f8f1;
+            --muted: #b2c9b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 32px 18px 60px;
+            background:
+                radial-gradient(ellipse at 10% 0%, #173b26 0%, transparent 38%),
+                radial-gradient(ellipse at 100% 25%, #102e20 0%, transparent 34%),
+                var(--bg);
+            color: var(--text);
+            font-family: Inter, Arial, Helvetica, sans-serif;
+            line-height: 1.7;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        a {
+            color: var(--green);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 22px;
+            padding: 9px 0;
+            color: var(--green);
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 22px;
+            padding: 36px;
+            border: 1px solid #376647;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #173d27, #10251a 72%);
+            box-shadow: 0 18px 55px rgb(0 0 0 / 22%);
+        }
+
+        .hero::after {
+            position: absolute;
+            top: -55px;
+            right: -25px;
+            content: "✿";
+            color: rgb(142 240 164 / 9%);
+            font-size: 210px;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .eyebrow {
+            margin: 0 0 12px;
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 15px;
+            font-size: clamp(30px, 5vw, 46px);
+            line-height: 1.16;
+            letter-spacing: -1px;
+        }
+
+        .hero-description {
+            position: relative;
+            z-index: 1;
+            max-width: 750px;
+            margin: 0;
+            color: #d3e7d8;
+            font-size: 16px;
+        }
+
+        .diagnosis-pill {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 22px;
+            padding: 8px 13px;
+            border: 1px solid #426c4e;
+            border-radius: 999px;
+            background: #0b2014;
+            color: #e5f8e9;
+            font-size: 13px;
+        }
+
+        .diagnosis-pill strong {
+            color: var(--green);
+        }
+
+        .topic-nav {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .topic-link {
+            display: flex;
+            min-height: 100px;
+            flex-direction: column;
+            justify-content: center;
+            gap: 7px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background: #10251a;
+            color: var(--text);
+            text-decoration: none;
+            transition: transform .18s ease, border-color .18s ease,
+                        background .18s ease;
+        }
+
+        .topic-link:hover {
+            transform: translateY(-2px);
+            border-color: var(--green);
+            background: #193a27;
+        }
+
+        .topic-link.active {
+            border-color: var(--green-strong);
+            background: linear-gradient(145deg, #1b482d, #12301f);
+            box-shadow: inset 0 0 0 1px rgb(69 212 119 / 15%);
+        }
+
+        .topic-icon {
+            font-size: 23px;
+            line-height: 1.3;
+        }
+
+        .topic-name {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .topic-status {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .main-content,
+        .side-content {
+            display: grid;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .panel {
+            min-width: 0;
+            padding: 26px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 12px 35px rgb(0 0 0 / 14%);
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0 0 15px;
+            color: var(--green);
+            font-size: 20px;
+            line-height: 1.35;
+        }
+
+        .heading-icon {
+            display: inline-flex;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #356446;
+            border-radius: 12px;
+            background: #193a27;
+            font-size: 19px;
+        }
+
+        .panel p {
+            margin: 0;
+            color: #d6e6da;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .steps {
+            display: grid;
+            gap: 13px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            counter-reset: guidance-step;
+        }
+
+        .steps li {
+            position: relative;
+            min-height: 48px;
+            padding: 12px 14px 12px 52px;
+            border: 1px solid #264934;
+            border-radius: 12px;
+            background: #122b1d;
+            color: #e2eee5;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+            counter-increment: guidance-step;
+        }
+
+        .steps li::before {
+            position: absolute;
+            top: 11px;
+            left: 12px;
+            display: flex;
+            width: 27px;
+            height: 27px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: #245a37;
+            color: var(--green);
+            content: counter(guidance-step);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .side-panel {
+            padding: 22px;
+            border: 1px solid #31553b;
+            border-radius: 18px;
+            background: linear-gradient(150deg, #173725, #10251a);
+        }
+
+        .side-panel h2 {
+            margin: 0 0 10px;
+            color: var(--green);
+            font-size: 17px;
+        }
+
+        .side-panel p {
+            margin: 0;
+            color: #d2e3d6;
+            font-size: 13px;
+        }
+
+        .side-panel ul {
+            display: grid;
+            gap: 10px;
+            margin: 13px 0 0;
+            padding-left: 19px;
+            color: #d2e3d6;
+            font-size: 13px;
+        }
+
+        .footer {
+            margin-top: 22px;
+            padding: 18px 20px;
+            border: 1px solid #263f30;
+            border-radius: 14px;
+            background: #0b1c12;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .footer strong {
+            color: #dff4e3;
+        }
+        
+/* Fertilizer product recommendations */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.product-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--surface-2);
+}
+
+.product-card h3 {
+    margin: 0 0 10px;
+    color: var(--green);
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+.product-card p {
+    margin: 0 0 12px;
+    color: #d6e6da;
+    font-size: 13px;
+}
+
+.product-card .product-price {
+    margin-top: auto;
+    padding-top: 8px;
+    color: var(--green);
+    font-weight: 800;
+}
+
+.product-card .product-usage {
+    padding-top: 4px;
+}
+
+.product-button {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 13px;
+    border: 1px solid var(--green-strong);
+    border-radius: 10px;
+    background: #19452a;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    transition: background .18s ease;
+}
+
+.product-button:hover {
+    background: #27653b;
+}
+
+.product-note {
+    margin-top: 16px !important;
+    color: var(--muted) !important;
+    font-size: 12px !important;
+}
+
+
+/* Fertilizer showcase */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.product-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 14px;
+    border: 1px solid #2b6547;
+    border-radius: 15px;
+    background: linear-gradient(160deg, #102d20, #0b2016);
+    transition: transform .2s ease, border-color .2s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--green);
+}
+
+.product-image {
+    display: flex;
+    height: 165px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f2f5ef;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.product-card h3 {
+    margin: 0 0 9px;
+    color: var(--green);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.product-card p {
+    margin: 0 0 10px;
+    color: #d6e6da;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.product-card .product-usage {
+    font-size: 12px;
+}
+
+.product-card .product-price {
+    margin-top: auto;
+    padding-top: 8px;
+    color: var(--green);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.product-button {
+    display: block;
+    margin-top: 12px;
+    padding: 10px 8px;
+    border-radius: 9px;
+    background: #08784f;
+    color: white;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+}
+
+.product-button:hover {
+    background: #09945f;
+}
+
+.product-note {
+    margin-top: 18px !important;
+    color: var(--muted) !important;
+    font-size: 12px !important;
+}
+
+@media (max-width: 850px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-image {
+        height: 200px;
+    }
+}
+
+
+@media (max-width: 600px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+        @media (max-width: 800px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .side-content {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px 35px;
+            }
+
+            .hero {
+                padding: 25px 20px;
+                border-radius: 19px;
+            }
+
+            .hero::after {
+                top: -10px;
+                right: -18px;
+                font-size: 120px;
+            }
+
+            .topic-nav {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .topic-link {
+                min-height: 76px;
+                display: grid;
+                grid-template-columns: 38px 1fr;
+                align-items: center;
+                column-gap: 12px;
+                padding: 13px 15px;
+            }
+
+            .topic-icon {
+                grid-row: span 2;
+            }
+
+            .panel {
+                padding: 20px 17px;
+                border-radius: 16px;
+            }
+
+            .panel-heading {
+                font-size: 18px;
+            }
+
+            .side-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="page">
+
+    <a class="back-link"
+       href="{% if record %}{% url 'results' record.pk %}{% else %}{% url 'dashboard' %}{% endif %}">
+        <span aria-hidden="true">←</span>
+        Back to {% if record %}diagnosis results{% else %}dashboard{% endif %}
+    </a>
+
+    <header class="hero">
+        <p class="eyebrow">Plant Disease Identification</p>
+        <h1>{{ detail.title }}</h1>
+        <p class="hero-description">{{ detail.intro }}</p>
+
+        <div class="diagnosis-pill">
+            <strong>Predicted category:</strong>
+            <span>{{ disease|default:"Not available" }}</span>
+        </div>
+    </header>
+
+    <nav class="topic-nav" aria-label="Plant care guidance topics">
+        <a class="topic-link {% if topic == 'fertilizer' %}active{% endif %}"
+           href="{% if record %}{% url 'advisory_for_record' record.pk %}{% else %}{% url 'advisory' %}{% endif %}?topic=fertilizer"
+           {% if topic == 'fertilizer' %}aria-current="page"{% endif %}>
+            <span class="topic-icon" aria-hidden="true">🌱</span>
+            <span class="topic-name">Fertilizer Guidance</span>
+            <span class="topic-status">{% if topic == 'fertilizer' %}Currently viewing{% else %}View recommendations →{% endif %}</span>
+        </a>
+
+        <a class="topic-link {% if topic == 'pesticide' %}active{% endif %}"
+           href="{% if record %}{% url 'advisory_for_record' record.pk %}{% else %}{% url 'advisory' %}{% endif %}?topic=pesticide"
+           {% if topic == 'pesticide' %}aria-current="page"{% endif %}>
+            <span class="topic-icon" aria-hidden="true">🛡️</span>
+            <span class="topic-name">Pesticide &amp; Disease</span>
+            <span class="topic-status">{% if topic == 'pesticide' %}Currently viewing{% else %}View recommendations →{% endif %}</span>
+        </a>
+
+        <a class="topic-link {% if topic == 'irrigation' %}active{% endif %}"
+           href="{% if record %}{% url 'advisory_for_record' record.pk %}{% else %}{% url 'advisory' %}{% endif %}?topic=irrigation"
+           {% if topic == 'irrigation' %}aria-current="page"{% endif %}>
+            <span class="topic-icon" aria-hidden="true">💧</span>
+            <span class="topic-name">Irrigation Methods</span>
+            <span class="topic-status">{% if topic == 'irrigation' %}Currently viewing{% else %}View recommendations →{% endif %}</span>
+        </a>
+    </nav>
+
+    <div class="content-grid">
+        <div class="main-content">
+
+            <section class="panel">
+                <h2 class="panel-heading">
+                    <span class="heading-icon" aria-hidden="true">✦</span>
+                    Recommended approach
+                </h2>
+                <p>{{ detail.recommendation }}</p>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-heading">
+                    <span class="heading-icon" aria-hidden="true">✓</span>
+                    Practical steps to follow
+                </h2>
+
+                <ol class="steps">
+                    {% for point in detail.points %}
+                        <li>{{ point }}</li>
+                    {% empty %}
+                        <li>Confirm the plant's condition before making changes.</li>
+                        <li>Monitor new growth and adjust care according to reliable crop-specific advice.</li>
+                    {% endfor %}
+                </ol>
+            </section>
+
+        </div>
+
+        <aside class="side-content">
+            <section class="side-panel">
+                <h2>Diagnosis details</h2>
+                <p><strong>Model prediction:</strong> {{ disease|default:"Not available" }}</p>
+                <p style="margin-top: 10px;">
+                    <strong>Category:</strong> {{ category_label }}
+                </p>
+            </section>
+
+            <section class="side-panel">
+                <h2>How to use this advice</h2>
+                <p>
+                    Use this guidance as a starting point. The predicted category may be incorrect,
+                    so compare the symptoms and confirm the cause when possible.
+                </p>
+                <ul>
+                    <li>Check the whole plant, not just one leaf.</li>
+                    <li>Monitor changes in new growth.</li>
+                    <li>Use crop-specific local recommendations for treatment decisions.</li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+
+    
+    {% if products %}
+    <section class="panel" style="margin-top: 22px;">
+        <h2 class="panel-heading">
+            <span class="heading-icon" aria-hidden="true">🌱</span>
+            Recommended Fertilizer Products
+        </h2>
+
+        <p>
+            Explore fertilizer options and choose products suitable for
+            your crop and its water management needs.
+        </p>
+
+        <div class="product-grid">
+            {% for product in products %}
+            <article class="product-card">
+                <div class="product-image">
+                    <img
+                        src="{% static product.image %}"
+                        alt="{{ product.name }}"
+                        loading="lazy"
+                    >
+                </div>
+
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.description }}</p>
+
+                <p class="product-usage">
+                    <strong>Usage:</strong> {{ product.usage }}
+                </p>
+
+                <p class="product-price">{{ product.price }}</p>
+
+                <a
+                    class="product-button"
+                    href="{{ product.url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    View product ↗
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+
+        <p class="product-note">
+            Prices and availability can change. Verify seller details and
+            follow the product label before applying fertilizer.
+        </p>
+    </section>
+    {% endif %}
+
+
+    <footer class="footer">
+        <strong>Plant Disease Guidance:</strong>
+        These recommendations are general and are not a confirmed diagnosis or a substitute
+        for local agricultural advice. Before applying any pesticide or other plant treatment,
+        confirm the problem and follow the product label and applicable local requirements.
+    </footer>
+
+</main>
+</body>
+</html>

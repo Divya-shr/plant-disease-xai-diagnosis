@@ -1,0 +1,426 @@
+
+{% extends "diagnosis/base.html" %}
+{% load static %}
+
+{% block title %}Diagnosis Results{% endblock %}
+{% block breadcrumb %}DIAGNOSIS RESULTS{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            PLANT INTELLIGENCE / DIAGNOSIS RESULTS
+        </div>
+        <h1>Diagnosis <span class="green">report.</span></h1>
+        <p class="muted">
+            Review your plant classification, explanation and recommendations.
+        </p>
+    </div>
+
+    <a class="button button-primary" href="{% url 'detect' %}">
+        + New analysis
+    </a>
+</div>
+
+<!-- ANALYSIS STATUS -->
+{% if record.model_status == "success" and record.predicted_class %}
+
+<div class="diagnosis-alert diagnosis-alert-success">
+    <div class="alert-icon">✓</div>
+    <div class="diagnosis-alert-content">
+        <strong>Analysis completed</strong>
+        <p>
+            The model returned a predicted class. Verify the result
+            against the plant's actual symptoms before taking action.
+        </p>
+    </div>
+    <span class="alert-label">COMPLETE</span>
+</div>
+
+{% else %}
+
+<div class="diagnosis-alert">
+    <div class="alert-icon">!</div>
+    <div class="diagnosis-alert-content">
+        <strong>Prediction unavailable</strong>
+        <p>
+            {{ record.advisory_text|default:"The model could not generate a prediction. Check model readiness and try again." }}
+        </p>
+    </div>
+    <span class="alert-label">UNAVAILABLE</span>
+</div>
+
+{% endif %}
+
+<!-- INPUT IMAGE AND PREDICTION -->
+<div class="report-grid">
+
+    <section class="panel report-image-panel">
+        <div class="panel-heading">
+            <div>
+                <div class="eyebrow">01 / INPUT</div>
+                <h2>Submitted leaf image</h2>
+                <p class="muted">Image received for analysis</p>
+            </div>
+        </div>
+
+        {% if record.image %}
+            <img
+                class="report-leaf-image"
+                src="{{ record.image.url }}"
+                alt="Uploaded plant leaf"
+            >
+        {% else %}
+            <div class="report-image-empty">
+                <span>◎</span>
+                <p>Image unavailable</p>
+            </div>
+        {% endif %}
+
+        <div class="report-image-caption">
+            <span class="status-dot"></span>
+            Upload received
+        </div>
+
+        <p class="muted report-note">
+            Image-based predictions may be affected by lighting,
+            image quality and visible symptoms.
+        </p>
+    </section>
+
+    <section class="panel prediction-panel">
+        <div class="panel-heading">
+            <div>
+                <div class="eyebrow">02 / CLASSIFICATION</div>
+                <h2>Prediction summary</h2>
+                <p class="muted">Result returned by the AI pipeline</p>
+            </div>
+        </div>
+
+        {% if record.model_status == "success" and record.predicted_class %}
+
+            <div class="prediction-placeholder prediction-available">
+                <span class="prediction-symbol">✓</span>
+                <span class="prediction-status">PREDICTION COMPLETE</span>
+
+                <h3>
+                    {{ record.predicted_class|cut:"___"|cut:"__"|cut:"_" }}
+                </h3>
+
+                <p class="muted">
+                    This is the model's predicted class, not a confirmed
+                    agricultural diagnosis.
+                </p>
+            </div>
+
+            <div class="metric-row">
+                <div>
+                    <span>Predicted class</span>
+                    <strong>
+                        {{ record.predicted_class|cut:"___"|cut:"__"|cut:"_" }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Model confidence</span>
+                    <strong>
+                        {% if record.confidence is not None %}
+                            {% widthratio record.confidence 1 100 %}%
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            {% if record.confidence is not None and record.confidence < 0.60 %}
+                <div class="confidence-warning">
+                    <strong>⚠ Low-confidence prediction</strong>
+                    <p>
+                        The model is uncertain about this result.
+                        Inspect the plant and seek expert confirmation
+                        before choosing a treatment.
+                    </p>
+                </div>
+            {% endif %}
+
+        {% else %}
+
+            <div class="prediction-placeholder">
+                <span class="prediction-symbol">!</span>
+                <span class="prediction-status">PREDICTION UNAVAILABLE</span>
+                <h3>No prediction recorded</h3>
+                <p class="muted">
+                    Check the model configuration and upload another
+                    image after resolving the inference issue.
+                </p>
+            </div>
+
+        {% endif %}
+    </section>
+
+</div>
+
+<!-- AI PIPELINE -->
+<section class="panel report-section">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">03 / PROCESSING</div>
+            <h2>AI processing pipeline</h2>
+            <p class="muted">
+                Processing stages recorded for this diagnosis.
+            </p>
+        </div>
+        <span class="panel-number">4 STAGES</span>
+    </div>
+
+    <div class="result-stage-grid">
+
+        <div class="stage-card stage-done">
+            <span class="stage-number">01</span>
+            <strong>Image upload</strong>
+            <small>Image received by Django</small>
+            <span class="stage-status">COMPLETE</span>
+        </div>
+
+        <div class="stage-card {% if record.model_status == 'success' %}stage-done{% endif %}">
+            <span class="stage-number">02</span>
+            <strong>EfficientNetV2-B1</strong>
+            <small>Deep feature extraction</small>
+            <span class="stage-status">
+                {% if record.model_status == "success" %}
+                    COMPLETE
+                {% else %}
+                    NOT CONFIRMED
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="stage-card {% if record.model_status == 'success' %}stage-done{% endif %}">
+            <span class="stage-number">03</span>
+            <strong>Random Forest</strong>
+            <small>Disease classification</small>
+            <span class="stage-status">
+                {% if record.model_status == "success" %}
+                    COMPLETE
+                {% else %}
+                    NOT CONFIRMED
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="stage-card {% if record.explanation_image %}stage-done{% endif %}">
+            <span class="stage-number">04</span>
+            <strong>XAI explanation</strong>
+            <small>Visual explanation overlay</small>
+            <span class="stage-status">
+                {% if record.explanation_image %}
+                    CREATED
+                {% else %}
+                    UNAVAILABLE
+                {% endif %}
+            </span>
+        </div>
+
+    </div>
+
+    <p class="muted report-note">
+        Pipeline status is based on the saved diagnosis status and
+        explanation image. Individual model-stage timings are not recorded here.
+    </p>
+</section>
+
+<!-- EXPLAINABLE AI -->
+<section class="panel report-section">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">04 / EXPLAINABILITY</div>
+            <h2>Leaf explanation overlay</h2>
+            <p class="muted">
+                Visual aid for understanding the model output.
+            </p>
+        </div>
+    </div>
+
+    {% if record.explanation_image %}
+
+        <img
+            class="report-leaf-image explanation-leaf-image"
+            src="{{ record.explanation_image.url }}"
+            alt="Approximate model explanation overlay"
+            loading="lazy"
+        >
+
+        <p class="muted report-note">
+            This visualization highlights image regions associated
+            with the model's output. It is not a disease segmentation
+            mask and does not independently confirm disease.
+        </p>
+
+    {% else %}
+
+        <div class="xai-empty">
+            <span class="xai-empty-icon">◎</span>
+            <div>
+                <strong>Explanation not available</strong>
+                <p class="muted">
+                    No explanation image was saved for this analysis.
+                    The disease prediction and explanation are separate outputs.
+                </p>
+            </div>
+        </div>
+
+    {% endif %}
+</section>
+
+
+<!-- AGRICULTURAL RECOMMENDATIONS -->
+<section class="panel report-section" id="recommendations">
+
+    <div class="eyebrow">05 / AGRICULTURAL GUIDANCE</div>
+
+    {% if advisory %}
+        <h2>{{ advisory.title|default:"Agricultural recommendations" }}</h2>
+
+        <p class="muted recommendation-intro">
+            {{ advisory.summary|default:"Review the guidance below and confirm the plant condition before applying any treatment." }}
+        </p>
+
+        <!-- Existing navigation cards -->
+        <div class="recommendation-grid">
+
+            <a class="recommendation-card"
+               href="{% url 'advisory_for_record' record.pk %}?topic=fertilizer">
+                <img class="recommendation-card-image"
+                     src="{% static 'images/fertilizer.jpg' %}"
+                     alt="Fertilizer for crops">
+                <span class="recommendation-card-number">GUIDE 01</span>
+                <h3>Fertilizer Guidance</h3>
+                <p>Review crop nutrient requirements and soil conditions.</p>
+                <span class="recommendation-link">Explore nutrient management →</span>
+            </a>
+
+            <a class="recommendation-card"
+               href="{% url 'advisory_for_record' record.pk %}?topic=pesticide">
+                <img class="recommendation-card-image"
+                     src="{% static 'images/pesticide.jpg' %}"
+                     alt="Crop disease management">
+                <span class="recommendation-card-number">GUIDE 02</span>
+                <h3>Pesticide &amp; Disease Management</h3>
+                <p>Confirm the disease before selecting a control method.</p>
+                <span class="recommendation-link">Explore disease control →</span>
+            </a>
+
+            <a class="recommendation-card"
+               href="{% url 'advisory_for_record' record.pk %}?topic=irrigation">
+                <img class="recommendation-card-image"
+                     src="{% static 'images/irrigation.jpg' %}"
+                     alt="Drip irrigation system">
+                <span class="recommendation-card-number">GUIDE 03</span>
+                <h3>Irrigation Methods</h3>
+                <p>Adjust watering according to crop needs and soil moisture.</p>
+                <span class="recommendation-link">Explore irrigation methods →</span>
+            </a>
+
+        </div>
+
+        <!-- Dynamic recommendations for the predicted class -->
+        {% if recommendations %}
+            <div class="recommended-actions">
+                <h3>{{ recommendations.title }}</h3>
+
+                <p class="muted">{{ recommendations.fertilizer_note }}</p>
+
+                <div class="recommendation-grid">
+
+                    <div class="recommendation-card recommendation-card-static">
+                        <h3>🌱 Fertilizer Guidance</h3>
+                        <ul class="check-list">
+                            {% for item in recommendations.fertilizers %}
+                                <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="recommendation-card recommendation-card-static">
+                        <h3>🛡️ Disease Management</h3>
+                        <ul class="check-list">
+                            {% for item in recommendations.management %}
+                                <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="recommendation-card recommendation-card-static">
+                        <h3>💧 Irrigation Methods</h3>
+                        <ul class="check-list">
+                            {% for item in recommendations.irrigation %}
+                                <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="recommendation-card recommendation-card-static">
+                        <h3>🍃 Prevention Guide</h3>
+                        <ul class="check-list">
+                            {% for item in recommendations.prevention %}
+                                <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                </div>
+
+                {% if recommendations.infected %}
+                    <p class="muted">
+                        Confirm the disease before treatment. Follow the
+                        product label and local agricultural advice.
+                    </p>
+                {% else %}
+                    <p class="muted">
+                        The model predicts a healthy plant. Continue
+                        preventive care and monitor for symptoms.
+                    </p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <!-- Existing advisory actions -->
+        {% if advisory.actions %}
+            <div class="recommended-actions">
+                <h3>Recommended next steps</h3>
+                <ul class="check-list">
+                    {% for action in advisory.actions %}
+                        <li>{{ action }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+    {% else %}
+        <h2>Agricultural recommendations</h2>
+
+        <p class="muted recommendation-intro">
+            Disease-specific guidance is unavailable for this record.
+            Complete a successful prediction or consult an agricultural expert.
+        </p>
+    {% endif %}
+
+
+
+</section>
+
+<!-- NAVIGATION -->
+<div class="report-actions">
+    <a class="button button-primary" href="{% url 'detect' %}">
+        Analyze another image →
+    </a>
+
+    <a class="button button-secondary" href="{% url 'dashboard' %}">
+        Back to dashboard
+    </a>
+</div>
+
+{% endblock %}

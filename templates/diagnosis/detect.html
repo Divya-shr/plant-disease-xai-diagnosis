@@ -1,0 +1,202 @@
+
+{% extends "diagnosis/base.html" %}
+{% block title %}Disease Detection{% endblock %}
+{% block breadcrumb %}DISEASE DETECTION{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            IMAGE ANALYSIS
+        </div>
+        <h1>Let's inspect a <span class="green">leaf.</span></h1>
+        <p class="muted">
+            Upload a clear plant leaf image to begin the analysis workflow.
+        </p>
+    </div>
+    <div class="step-chip"><span>01</span> INPUT IMAGE</div>
+</div>
+
+<div class="detect-layout">
+
+    <!-- IMAGE UPLOAD -->
+    <div class="panel upload-panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Upload leaf image</h2>
+                <p class="muted">Use a clear, well-lit image for analysis.</p>
+            </div>
+            <span class="panel-number">01 / 03</span>
+        </div>
+
+        <form method="post"
+              enctype="multipart/form-data"
+              id="upload-form">
+
+            {% csrf_token %}
+
+            <div class="drop-zone" data-drop-zone>
+                <div class="upload-art">
+                    <div class="upload-ring">↑</div>
+                    <span class="upload-spark spark-one">✦</span>
+                    <span class="upload-spark spark-two">·</span>
+                </div>
+
+                <h3>Drop your leaf image here</h3>
+                <p>or <span class="green">browse files</span> from your device</p>
+
+                {{ form.image }}
+
+                <div class="file-name" data-file-name>
+                    JPG, PNG or WEBP · Maximum 8 MB
+                </div>
+
+                <p class="upload-validation"
+                   data-upload-validation
+                   role="status"
+                   aria-live="polite">
+                    Choose one clear leaf image to continue.
+                </p>
+
+                {% if form.image.errors %}
+                <div class="form-error">
+                    {{ form.image.errors|striptags }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- IMAGE PREVIEW -->
+            <div class="preview-wrap">
+                <img data-preview
+                     class="preview-image hidden"
+                     alt="Preview of the selected plant leaf">
+
+                <div data-preview-placeholder class="preview-placeholder">
+                    <span>◌</span>
+                    <div>
+                        <strong>Image preview</strong>
+                        <small>Your selected leaf will appear here.</small>
+                    </div>
+                </div>
+
+                <div class="preview-meta hidden" data-preview-meta>
+                    <span>IMAGE READY</span>
+                    <span data-preview-dimensions></span>
+                </div>
+            </div>
+
+            <div class="form-footer">
+                <div class="privacy-note">
+                    <span>▣</span>
+                    Image saved to local project media
+                </div>
+
+                <button class="button button-primary"
+                        type="submit"
+                        data-submit-button>
+                    Analyze leaf <span>→</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- PIPELINE AND GUIDANCE -->
+    <aside class="right-stack">
+
+        <div class="panel pipeline-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Analysis pipeline</h2>
+                    <p class="muted">Planned model workflow</p>
+                </div>
+                <span class="tiny-orbit">◈</span>
+            </div>
+
+            <div class="pipeline">
+
+                <div class="pipeline-step">
+                    <span class="pipeline-node">01</span>
+                    <div>
+                        <strong>Image preprocessing</strong>
+                        <small>Validate · Resize · Prepare</small>
+                    </div>
+                    <span class="node-state">●</span>
+                </div>
+
+                <div class="pipeline-connector"></div>
+
+                <div class="pipeline-step">
+                    <span class="pipeline-node">02</span>
+                    <div>
+                        <strong>EfficientNetV2-B1</strong>
+                        <small>Deep feature extraction</small>
+                    </div>
+                    <span class="node-state">◌</span>
+                </div>
+
+                <div class="pipeline-connector"></div>
+
+                <div class="pipeline-step">
+                    <span class="pipeline-node">03</span>
+                    <div>
+                        <strong>Random Forest</strong>
+                        <small>Disease classification</small>
+                    </div>
+                    <span class="node-state">◌</span>
+                </div>
+
+                <div class="pipeline-connector"></div>
+
+                <div class="pipeline-step">
+                    <span class="pipeline-node">04</span>
+                    <div>
+                        <strong>XAI + disease advisory</strong>
+                        <small>Explain · Inform</small>
+                    </div>
+                    <span class="node-state">◌</span>
+                </div>
+
+            </div>
+
+            <div class="pipeline-foot">
+                <span class="status-dot"></span>
+                {% if model_status.ready %}
+                    Model artifacts detected — compatibility must be verified
+                {% else %}
+                    Model not configured — predictions unavailable
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- IMAGE CAPTURE TIPS -->
+        <div class="tip-card">
+            <span class="tip-icon">✦</span>
+            <div>
+                <strong>Image capture tips</strong>
+                <ul>
+                    <li>Focus on one leaf where possible.</li>
+                    <li>Use natural, even lighting.</li>
+                    <li>Avoid shadows and blurry images.</li>
+                    <li>Keep visible symptoms inside the frame.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- RESPONSIBLE AI NOTICE -->
+        <div class="panel">
+            <div class="eyebrow">
+                <span class="eyebrow-line"></span>
+                RESPONSIBLE AI
+            </div>
+            <h3>Prediction is not a confirmed diagnosis.</h3>
+            <p class="muted">
+                Model outputs should be checked against visible symptoms
+                and, when necessary, guidance from an agricultural expert.
+            </p>
+        </div>
+
+    </aside>
+</div>
+{% endblock %}
